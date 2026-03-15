@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arabic AI | الذكاء الاصطناعي العربي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold-dim: #b8960c;
+    --gold-glow: rgba(255, 215, 0, 0.4);
+    --red: #C0392B;
+    --red-bright: #e74c3c;
+    --bg-deep: #050810;
+    --bg-dark: #0a0e1a;
+    --bg-card: #0f1525;
+    --bg-card2: #111827;
+    --white: #ffffff;
+    --white-dim: rgba(255,255,255,0.7);
+    --white-faint: rgba(255,255,255,0.08);
+    --border-gold: rgba(255, 215, 0, 0.25);
+    --border-gold-bright: rgba(255, 215, 0, 0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Poppins', 'Cairo', sans-serif;
+    background: var(--bg-deep);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  .cursor {
+    position: fixed; top: 0; left: 0;
+    width: 20px; height: 20px;
+    pointer-events: none; z-index: 99999;
+    transform: translate(-50%, -50%);
+  }
+  .cursor::before,
+  .cursor::after {
+    content: ''; position: absolute;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  /* horizontal bar */
+  .cursor::before {
+    width: 20px; height: 1.5px;
+    top: 50%; left: 0;
+    transform: translateY(-50%);
+    box-shadow: 0 0 6px rgba(255,215,0,0.6);
+  }
+  /* vertical bar */
+  .cursor::after {
+    width: 1.5px; height: 20px;
+    left: 50%; top: 0;
+    transform: translateX(-50%);
+    box-shadow: 0 0 6px rgba(255,215,0,0.6);
+  }
+  .cursor-dot {
+    position: fixed; top: 0; left: 0;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none; z-index: 100000;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px var(--gold);
+    transition: transform 0.1s, width 0.15s, height 0.15s;
+  }
+  .cursor.active::before { transform: translateY(-50%) scaleX(1.6); }
+  .cursor.active::after  { transform: translateX(-50%) scaleY(1.6); }
+  .cursor-dot.active { width: 7px; height: 7px; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 10px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; width: 100%;
+    z-index: 1000;
+    padding: 20px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(5, 8, 16, 0.92);
+    backdrop-filter: blur(20px);
+    padding: 14px 60px;
+    border-bottom: 1px solid var(--border-gold);
+  }
+  .nav-logo {
+    display: flex; flex-direction: column; line-height: 1;
+    text-decoration: none;
+  }
+  .nav-logo span:first-child {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.3rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--gold), #fff8b0, var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-logo span:last-child {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.7rem; font-weight: 400;
+    color: var(--white-dim); letter-spacing: 2px;
+  }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--white-dim); text-decoration: none;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 1px;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1.5px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold); padding: 9px 24px;
+    border-radius: 30px; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer;
+    transition: all 0.3s; letter-spacing: 1px;
+    font-family: 'Poppins', sans-serif;
+  }
+  .nav-cta:hover {
+    background: var(--gold); color: #000;
+    box-shadow: 0 0 24px var(--gold-glow);
+  }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--gold); border-radius: 2px; transition: all 0.3s; }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative; width: 100%; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 60%, #0d1530 0%, var(--bg-deep) 70%);
+  }
+  #particles-canvas {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .hero-geo {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%; z-index: 1; pointer-events: none;
+  }
+  .crescent {
+    position: absolute; top: 12%; right: 8%;
+    width: 120px; height: 120px;
+    animation: floatCrescent 8s ease-in-out infinite;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 18px rgba(255,215,0,0.45));
+  }
+  @keyframes floatCrescent {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-22px) rotate(5deg); }
+  }
+  .geo-ring {
+    position: absolute;
+    border: 1px solid var(--border-gold);
+    border-radius: 50%;
+    animation: ringPulse 6s ease-in-out infinite;
+  }
+  .geo-ring:nth-child(1) { width: 300px; height: 300px; bottom: 10%; left: -80px; animation-delay: 0s; }
+  .geo-ring:nth-child(2) { width: 180px; height: 180px; bottom: 5%; left: -20px; animation-delay: 1s; }
+  .geo-ring:nth-child(3) { width: 500px; height: 500px; top: -100px; right: -150px; animation-delay: 2s; opacity: 0.4; }
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.04); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,215,0,0.08);
+    border: 1px solid var(--border-gold);
+    padding: 6px 18px; border-radius: 30px;
+    font-size: 0.75rem; letter-spacing: 2px;
+    color: var(--gold); text-transform: uppercase;
+    opacity: 0; animation: fadeSlideUp 0.8s 0.3s forwards;
+  }
+  .hero-badge::before {
+    content: '★'; color: var(--gold); font-size: 0.6rem;
+  }
+  .hero-title-en {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 7.5rem);
+    font-weight: 800; line-height: 1;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gold) 50%, #fff5a0 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0; animation: fadeSlideUp 0.9s 0.55s forwards;
+  }
+  .hero-title-ar {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+    font-weight: 300; color: var(--white-dim);
+    letter-spacing: 4px;
+    opacity: 0; animation: fadeSlideUp 0.9s 0.75s forwards;
+    direction: rtl;
+  }
+  .hero-divider {
+    width: 80px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0; animation: fadeSlideUp 0.8s 0.95s forwards;
+  }
+  .hero-tagline {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--white-dim); max-width: 520px; line-height: 1.7;
+    font-weight: 300;
+    opacity: 0; animation: fadeSlideUp 0.9s 1.1s forwards;
+  }
+  .hero-buttons {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeSlideUp 0.9s 1.3s forwards;
+    margin-top: 10px;
+  }
+  .btn-primary {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--gold), #e6c200);
+    color: #000; border: none;
+    padding: 14px 36px; border-radius: 50px;
+    font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px;
+    font-family: 'Poppins', sans-serif;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 0 30px rgba(255,215,0,0.35);
+  }
+  .btn-primary::before {
+    content: ''; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+    width: 200%; padding-top: 200%;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    transition: transform 0.5s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(255,215,0,0.55); }
+  .btn-primary:hover::before { transform: translate(-50%, -50%) scale(1); }
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    color: var(--white); padding: 14px 36px; border-radius: 50px;
+    font-size: 0.9rem; font-weight: 500; cursor: pointer;
+    letter-spacing: 1px; font-family: 'Poppins', sans-serif;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--gold); color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,215,0,0.15);
+    transform: translateY(-3px);
+  }
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    z-index: 2; color: var(--white-dim); font-size: 0.7rem; letter-spacing: 2px;
+    animation: bounce 2.5s ease-in-out infinite;
+  }
+  .hero-scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2.5s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── MARQUEE ─── */
+  .marquee-wrapper {
+    background: linear-gradient(90deg, var(--red) 0%, #8b0000 100%);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 14px 0; overflow: hidden;
+    position: relative; z-index: 5;
+  }
+  .marquee-track {
+    display: flex; width: max-content;
+    animation: marqueeScroll 30s linear infinite;
+  }
+  .marquee-item {
+    white-space: nowrap; padding: 0 50px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem; font-weight: 600;
+    color: rgba(255,255,255,0.9); letter-spacing: 3px;
+  }
+  .marquee-item span { color: var(--gold); margin: 0 12px; }
+  @keyframes marqueeScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ─── SECTIONS COMMON ─── */
+  section { padding: 100px 60px; position: relative; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--gold); font-size: 0.72rem;
+    letter-spacing: 4px; text-transform: uppercase; font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .section-label::before, .section-label::after {
+    content: ''; display: block;
+    width: 30px; height: 1px; background: var(--gold);
+  }
+  .section-title {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 800; line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .section-title-ar {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem; color: var(--white-dim);
+    direction: rtl; font-weight: 300;
+    letter-spacing: 2px; margin-bottom: 24px;
+  }
+  .section-sub {
+    color: var(--white-dim); font-size: 1rem;
+    line-height: 1.8; max-width: 580px;
+    font-weight: 300;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* ─── ABOUT ─── */
+  #about { background: var(--bg-dark); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 70px; align-items: center;
+    margin-top: 60px;
+  }
+  .about-visual {
+    position: relative; display: flex; justify-content: center;
+  }
+  .about-avatar-ring {
+    width: 320px; height: 320px; border-radius: 50%;
+    border: 2px solid var(--border-gold);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: rotateSlow 20s linear infinite;
+  }
+  .about-avatar-ring::before {
+    content: ''; position: absolute;
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 1px dashed rgba(255,215,0,0.2);
+    animation: rotateSlow 15s linear infinite reverse;
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .about-avatar-inner {
+    width: 260px; height: 260px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--bg-card) 0%, #1a2040 100%);
+    border: 2px solid var(--border-gold);
+    display: flex; align-items: center; justify-content: center;
+    animation: rotateSlow 20s linear infinite reverse;
+    font-size: 4rem;
+    box-shadow: 0 0 50px rgba(255,215,0,0.15);
+  }
+  .about-orbit-dot {
+    position: absolute; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--gold);
+    top: 0; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 0 12px var(--gold);
+  }
+  .about-dots {
+    position: absolute; display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px; bottom: -30px; right: -20px;
+  }
+  .about-dot-item {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold); opacity: 0.4;
+  }
+  .about-content { display: flex; flex-direction: column; gap: 20px; }
+  .about-stat-row {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .about-stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 16px; padding: 20px 24px;
+    flex: 1; min-width: 120px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .about-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(255,215,0,0.12);
+  }
+  .about-stat-num {
+    font-size: 2rem; font-weight: 800; color: var(--gold);
+    line-height: 1;
+  }
+  .about-stat-label { font-size: 0.78rem; color: var(--white-dim); margin-top: 4px; }
+
+  /* ─── SERVICES ─── */
+  #services { background: var(--bg-deep); }
+  .services-header { text-align: center; margin-bottom: 70px; }
+  .services-header .section-sub { margin: 0 auto; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px;
+  }
+  .service-card {
+    position: relative; height: 280px;
+    perspective: 1000px; cursor: pointer;
+  }
+  .service-card-inner {
+    position: absolute; width: 100%; height: 100%;
+    transition: transform 0.7s cubic-bezier(0.4,0.2,0.2,1);
+    transform-style: preserve-3d;
+  }
+  .service-card:hover .service-card-inner { transform: rotateY(180deg); }
+  .service-card-front, .service-card-back {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden; border-radius: 20px;
+    padding: 36px 30px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .service-card-front {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+  }
+  .service-card-front::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 20px 20px 0 0;
+    background: linear-gradient(90deg, var(--gold), var(--red));
+  }
+  .service-card-back {
+    background: linear-gradient(135deg, #1a1200, #2a1800);
+    border: 1px solid var(--gold);
+    transform: rotateY(180deg);
+  }
+  .service-icon {
+    font-size: 2.8rem; margin-bottom: 16px;
+    filter: drop-shadow(0 0 10px rgba(255,215,0,0.3));
+  }
+  .service-title { font-size: 1.15rem; font-weight: 700; color: var(--white); }
+  .service-title-ar {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem; color: var(--gold); margin-top: 4px;
+    direction: rtl;
+  }
+  .service-desc { color: var(--white-dim); font-size: 0.88rem; line-height: 1.7; }
+  .service-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .service-tag {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    color: var(--gold); padding: 4px 12px;
+    border-radius: 20px; font-size: 0.7rem;
+    font-weight: 600; letter-spacing: 1px;
+  }
+
+  /* ─── PORTFOLIO ─── */
+  #portfolio { background: var(--bg-dark); }
+  .portfolio-header { text-align: center; margin-bottom: 70px; }
+  .portfolio-filter {
+    display: flex; justify-content: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 50px;
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--white-dim); padding: 8px 22px;
+    border-radius: 30px; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.3s;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 1px;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--gold); border-color: var(--gold);
+    color: #000; font-weight: 600;
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 28px;
+  }
+  .project-card {
+    background: var(--bg-card);
+    border: 1px solid var(--white-faint);
+    border-radius: 20px; overflow: hidden;
+    transition: transform 0.4s, box-shadow 0.4s, border-color 0.4s;
+  }
+  .project-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(255,215,0,0.08);
+    border-color: var(--border-gold);
+  }
+  .project-thumb {
+    position: relative; height: 200px; overflow: hidden;
+    background: linear-gradient(135deg, #0d1530, #1a0a00);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .project-thumb-art {
+    font-size: 5rem; opacity: 0.3;
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .project-card:hover .project-thumb-art { opacity: 0.6; transform: scale(1.1); }
+  .project-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(192,57,43,0.85), rgba(255,215,0,0.6));
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .project-card:hover .project-overlay { opacity: 1; }
+  .project-overlay-btn {
+    background: rgba(0,0,0,0.5); color: white;
+    border: 1.5px solid white; padding: 10px 24px;
+    border-radius: 30px; font-size: 0.8rem;
+    cursor: pointer; backdrop-filter: blur(10px);
+    font-family: 'Poppins', sans-serif; letter-spacing: 1px;
+    transition: all 0.3s;
+  }
+  .project-overlay-btn:hover { background: white; color: #000; }
+  .project-info { padding: 24px; }
+  .project-cat {
+    font-size: 0.7rem; color: var(--gold);
+    letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 8px;
+  }
+  .project-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .project-desc { color: var(--white-dim); font-size: 0.85rem; line-height: 1.6; }
+  .project-tech { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .tech-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white-dim); padding: 3px 10px;
+    border-radius: 4px; font-size: 0.7rem;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* ─── CONTACT ─── */
+  #contact { background: var(--bg-deep); }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 70px; margin-top: 60px; align-items: start;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 30px; }
+  .contact-item {
+    display: flex; gap: 18px; align-items: flex-start;
+    background: var(--bg-card);
+    border: 1px solid var(--white-faint);
+    border-radius: 16px; padding: 22px 24px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .contact-item:hover {
+    border-color: var(--border-gold);
+    box-shadow: 0 0 30px rgba(255,215,0,0.07);
+  }
+  .contact-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(192,57,43,0.15));
+    border: 1px solid var(--border-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .contact-item-label { font-size: 0.7rem; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; }
+  .contact-item-val { font-size: 0.9rem; color: var(--white); margin-top: 3px; }
+
+  .contact-form { display: flex; flex-direction: column; gap: 20px; }
+  .form-group { position: relative; }
+  .form-group label {
+    display: block; font-size: 0.75rem;
+    color: var(--white-dim); margin-bottom: 8px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 14px 18px;
+    color: var(--white); font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+  .form-group textarea { height: 130px; resize: none; }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255,215,0,0.1);
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder {
+    color: rgba(255,255,255,0.25);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-submit {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--red), #8b0000);
+    border: none; border-radius: 12px;
+    color: white; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; letter-spacing: 1px;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s; position: relative; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(192,57,43,0.35);
+  }
+  .form-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 35px rgba(192,57,43,0.55);
+  }
+  .form-submit::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+  }
+
+  /* ─── GLOW PULSE SECTION DECORATOR ─── */
+  .glow-line {
+    position: absolute; left: 50%; top: 0;
+    transform: translateX(-50%);
+    width: 200px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    box-shadow: 0 0 20px var(--gold-glow);
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.5; width: 150px; }
+    50% { opacity: 1; width: 300px; }
+  }
+
+  /* ─── GEOMETRIC PATTERN BG ─── */
+  .geo-pattern {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image:
+      linear-gradient(rgba(255,215,0,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,215,0,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #030508;
+    border-top: 1px solid var(--border-gold);
+    padding: 60px 60px 30px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 50px; margin-bottom: 50px;
+  }
+  .footer-brand {}
+  .footer-logo-en {
+    font-size: 1.8rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--gold), #fff8b0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1;
+  }
+  .footer-logo-ar {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem; color: var(--white-dim);
+    direction: rtl; margin-top: 4px; display: block;
+  }
+  .footer-tagline {
+    color: var(--white-dim); font-size: 0.85rem;
+    line-height: 1.7; margin-top: 14px;
+    font-weight: 300;
+  }
+  .footer-social { display: flex; gap: 12px; margin-top: 20px; }
+  .social-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--bg-card); border: 1px solid var(--border-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; cursor: pointer; transition: all 0.3s;
+    color: var(--white-dim); text-decoration: none;
+  }
+  .social-btn:hover {
+    background: var(--gold); color: #000;
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(255,215,0,0.35);
+    transform: translateY(-3px);
+  }
+  .footer-col h4 {
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul li a {
+    color: var(--white-dim); text-decoration: none;
+    font-size: 0.85rem; transition: color 0.3s;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom p { color: rgba(255,255,255,0.3); font-size: 0.78rem; }
+  .footer-bottom-ar {
+    font-family: 'Cairo', sans-serif;
+    direction: rtl; color: rgba(255,215,0,0.5);
+    font-size: 0.82rem;
+  }
+
+  /* ─── ANIMATE ON SCROLL ─── */
+  .aos {
+    opacity: 0; transition: opacity 0.8s, transform 0.8s;
+  }
+  .aos.from-left { transform: translateX(-50px); }
+  .aos.from-right { transform: translateX(50px); }
+  .aos.from-bottom { transform: translateY(40px); }
+  .aos.from-top { transform: translateY(-40px); }
+  .aos.scale-in { transform: scale(0.85); }
+  .aos.visible { opacity: 1; transform: none; }
+
+  /* ─── MOBILE NAV ─── */
+  .mobile-nav {
+    display: none; position: fixed;
+    top: 0; right: -100%; width: 280px; height: 100vh;
+    background: rgba(5,8,16,0.98); backdrop-filter: blur(20px);
+    z-index: 2000; padding: 80px 40px;
+    border-left: 1px solid var(--border-gold);
+    transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+    flex-direction: column; gap: 30px;
+  }
+  .mobile-nav.open { right: 0; }
+  .mobile-nav a {
+    color: var(--white-dim); text-decoration: none;
+    font-size: 1.1rem; font-weight: 500;
+    border-bottom: 1px solid rgba(255,215,0,0.1);
+    padding-bottom: 16px; transition: color 0.3s;
+  }
+  .mobile-nav a:hover { color: var(--gold); }
+  .overlay-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 1999;
+    backdrop-filter: blur(4px);
+  }
+  .overlay-backdrop.open { display: block; }
+  .close-btn {
+    position: absolute; top: 24px; right: 24px;
+    background: none; border: none; color: var(--gold);
+    font-size: 1.5rem; cursor: pointer;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .about-grid { grid-template-columns: 1fr; gap: 50px; }
+    .about-visual { order: -1; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    section { padding: 80px 24px; }
+    nav { padding: 18px 24px; }
+    nav.scrolled { padding: 12px 24px; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .mobile-nav { display: flex; }
+    .hero-buttons { flex-direction: column; align-items: center; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; gap: 30px; }
+    footer { padding: 50px 24px 24px; }
+    .crescent { width: 70px; height: 70px; }
+    .about-avatar-ring { width: 240px; height: 240px; }
+    .about-avatar-inner { width: 190px; height: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Auth Modal -->
+<div id="auth-modal" style="
+  position:fixed;inset:0;z-index:9999;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(12px);
+" onclick="if(event.target===this)closeAuthModal()">
+  <div style="
+    background:var(--bg-card);border:1px solid var(--border-gold);
+    border-radius:24px;padding:44px 40px;width:100%;max-width:420px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 40px rgba(255,215,0,0.07);
+    position:relative;transform:translateY(20px);transition:transform 0.3s;
+  " id="auth-box">
+    <button onclick="closeAuthModal()" style="
+      position:absolute;top:18px;right:18px;background:none;border:none;
+      color:rgba(255,255,255,0.4);font-size:1.3rem;cursor:pointer;
+      transition:color 0.2s;line-height:1;
+    " onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">✕</button>
+
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:2rem;margin-bottom:10px">🌙</div>
+      <h2 id="auth-title" style="font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--white),var(--gold));
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Welcome Back</h2>
+      <p id="auth-title-ar" style="font-family:'Cairo',sans-serif;font-size:0.85rem;color:var(--white-dim);
+        direction:rtl;margin-top:4px">مرحباً بعودتك</p>
+    </div>
+
+    <form id="auth-form" data-mode="signin" onsubmit="handleAuthSubmit(event)" style="display:flex;flex-direction:column;gap:16px">
+      <div id="auth-name-wrap" style="display:none">
+        <label style="font-size:0.72rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Full Name</label>
+        <input name="auth_name" type="text" placeholder="Ahmed Al-Rashid" style="
+          width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+          border-radius:10px;padding:13px 16px;color:var(--white);font-size:0.9rem;
+          font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;
+        " onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+           onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'">
+      </div>
+
+      <div>
+        <label style="font-size:0.72rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Email Address</label>
+        <input name="auth_email" type="email" placeholder="your@email.com" style="
+          width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+          border-radius:10px;padding:13px 16px;color:var(--white);font-size:0.9rem;
+          font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;
+        " onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+           onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'">
+      </div>
+
+      <div>
+        <label style="font-size:0.72rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Password</label>
+        <div style="position:relative">
+          <input name="auth_password" type="password" placeholder="Min. 6 characters" id="auth-pw-input" style="
+            width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+            border-radius:10px;padding:13px 44px 13px 16px;color:var(--white);font-size:0.9rem;
+            font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;
+          " onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+             onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'">
+          <button type="button" onclick="togglePw()" style="
+            position:absolute;right:12px;top:50%;transform:translateY(-50%);
+            background:none;border:none;color:rgba(255,255,255,0.35);cursor:pointer;font-size:1rem;
+          " id="pw-eye">👁</button>
+        </div>
+      </div>
+
+      <p id="auth-error" style="color:#e74c3c;font-size:0.8rem;min-height:18px;text-align:center"></p>
+
+      <button id="auth-submit" type="submit" style="
+        width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#e6c200);
+        border:none;border-radius:10px;color:#000;font-size:0.95rem;font-weight:700;
+        cursor:pointer;letter-spacing:1px;font-family:'Poppins',sans-serif;
+        transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 20px rgba(255,215,0,0.3);
+      " onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 30px rgba(255,215,0,0.5)'"
+         onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(255,215,0,0.3)'">Sign In</button>
+
+      <p id="auth-switch-text" style="text-align:center;font-size:0.82rem;color:var(--white-dim)">
+        No account yet? <a href="#" onclick="switchAuthMode('signup');return false" style="color:var(--gold)">Create one</a>
+      </p>
+    </form>
+  </div>
+</div>
+
+<style>
+  #auth-modal.open { opacity: 1; pointer-events: all; }
+  #auth-modal.open #auth-box { transform: translateY(0); }
+</style>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- Mobile Nav -->
+<div class="overlay-backdrop" id="backdrop" onclick="closeMobileNav()"></div>
+<div class="mobile-nav" id="mobileNav">
+  <button class="close-btn" onclick="closeMobileNav()">✕</button>
+  <a href="#hero" onclick="closeMobileNav()">Home</a>
+  <a href="#about" onclick="closeMobileNav()">About</a>
+  <a href="#services" onclick="closeMobileNav()">Services</a>
+  <a href="#portfolio" onclick="closeMobileNav()">Portfolio</a>
+  <a href="#contact" onclick="closeMobileNav()">Contact</a>
+</div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <span>Arabic AI</span>
+    <span>الذكاء الاصطناعي العربي</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div id="nav-auth-area" style="display:flex;align-items:center;gap:12px">
+    <button class="nav-cta" id="nav-signin-btn" onclick="openAuthModal('signin')">Sign In</button>
+    <!-- logged-in state injected by JS -->
+  </div>
+  <div class="hamburger" onclick="openMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-geo">
+    <!-- Crescent SVG -->
+    <svg class="crescent" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 10C33.49 10 12 31.49 12 58C12 84.51 33.49 106 60 106C73.5 106 85.7 100.5 94.5 91.5C87.5 93.5 80 94.3 72 92C50.5 85.5 37 65 42 43C45.8 27.5 58 17 72 14C68.2 11.4 64.2 10 60 10Z" fill="#FFD700"/>
+      <circle cx="86" cy="28" r="7" fill="#FFD700" opacity="0.8"/>
+    </svg>
+    <div class="geo-ring"></div>
+    <div class="geo-ring"></div>
+    <div class="geo-ring"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">Powered by Intelligence</div>
+    <h1 class="hero-title-en">Arabic AI</h1>
+    <p class="hero-title-ar">الذكاء الاصطناعي العربي</p>
+    <div class="hero-divider"></div>
+    <p class="hero-tagline">Bridging the Arab world and artificial intelligence — building the future, one innovation at a time.</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('portfolio').scrollIntoView({behavior:'smooth'})">Explore Work ✦</button>
+      <button class="btn-secondary" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Learn More</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrapper">
+  <div class="marquee-track">
+    <div class="marquee-item">ARABIC AI<span>✦</span>الذكاء الاصطناعي<span>✦</span>MACHINE LEARNING<span>✦</span>تعلم الآلة<span>✦</span>INNOVATION<span>✦</span>الابتكار<span>✦</span>ARABIC NLP<span>✦</span>معالجة اللغة<span>✦</span>DEEP LEARNING<span>✦</span>التعلم العميق<span>✦</span></div>
+    <div class="marquee-item">ARABIC AI<span>✦</span>الذكاء الاصطناعي<span>✦</span>MACHINE LEARNING<span>✦</span>تعلم الآلة<span>✦</span>INNOVATION<span>✦</span>الابتكار<span>✦</span>ARABIC NLP<span>✦</span>معالجة اللغة<span>✦</span>DEEP LEARNING<span>✦</span>التعلم العميق<span>✦</span></div>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="glow-line"></div>
+  <div class="geo-pattern"></div>
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual aos from-left">
+        <div class="about-avatar-ring">
+          <div class="about-orbit-dot"></div>
+          <div class="about-avatar-inner">🌙</div>
+        </div>
+        <div class="about-dots">
+          <div class="about-dot-item"></div><div class="about-dot-item"></div>
+          <div class="about-dot-item"></div><div class="about-dot-item"></div>
+          <div class="about-dot-item"></div><div class="about-dot-item"></div>
+        </div>
+      </div>
+      <div class="about-content aos from-right">
+        <div>
+          <div class="section-label">About Me</div>
+          <h2 class="section-title">Building AI for<br><span style="color:var(--gold)">the Arab World</span></h2>
+          <p class="section-title-ar">بناء الذكاء الاصطناعي للعالم العربي</p>
+          <p class="section-sub">A passionate AI engineer and researcher dedicated to developing intelligent solutions that honor Arabic language, culture, and heritage. Merging cutting-edge technology with deep cultural roots to create innovations that resonate.</p>
+        </div>
+        <div class="about-stat-row">
+          <div class="about-stat">
+            <div class="about-stat-num">5+</div>
+            <div class="about-stat-label">Years Experience</div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-num">40+</div>
+            <div class="about-stat-label">Projects Delivered</div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-num">12+</div>
+            <div class="about-stat-label">Arabic AI Models</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:fit-content;margin-top:8px">Download CV ↓</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="geo-pattern"></div>
+  <div class="container">
+    <div class="services-header aos from-bottom">
+      <div class="section-label" style="justify-content:center">What I Do</div>
+      <h2 class="section-title">Services & <span style="color:var(--gold)">Expertise</span></h2>
+      <p class="section-title-ar">الخدمات والخبرات</p>
+      <p class="section-sub">Specializing in AI solutions built for Arabic-speaking markets and global deployment.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card aos from-bottom" style="transition-delay:0.1s">
+        <div class="service-card-inner">
+          <div class="service-card-front">
+            <div class="service-icon">🧠</div>
+            <div class="service-title">Arabic NLP</div>
+            <div class="service-title-ar">معالجة اللغة العربية</div>
+            <p class="service-desc" style="margin-top:10px">Advanced natural language processing tailored for Modern Standard Arabic, dialects, and Classical Arabic.</p>
+          </div>
+          <div class="service-card-back">
+            <div class="service-icon">🧠</div>
+            <div class="service-title" style="color:var(--gold)">Arabic NLP</div>
+            <p class="service-desc" style="margin-top:10px;color:rgba(255,255,255,0.8)">Sentiment analysis, text classification, named entity recognition, and machine translation specifically tuned for Arabic.</p>
+            <div class="service-tags">
+              <span class="service-tag">BERT</span>
+              <span class="service-tag">AraBERT</span>
+              <span class="service-tag">GPT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="service-card aos from-bottom" style="transition-delay:0.2s">
+        <div class="service-card-inner">
+          <div class="service-card-front">
+            <div class="service-icon">👁️</div>
+            <div class="service-title">Computer Vision</div>
+            <div class="service-title-ar">رؤية الحاسوب</div>
+            <p class="service-desc" style="margin-top:10px">Object detection, image recognition, and Arabic OCR for document digitization and analysis.</p>
+          </div>
+          <div class="service-card-back">
+            <div class="service-icon">👁️</div>
+            <div class="service-title" style="color:var(--gold)">Computer Vision</div>
+            <p class="service-desc" style="margin-top:10px;color:rgba(255,255,255,0.8)">Arabic script OCR, handwriting recognition, and visual AI solutions for Arabic documents and cultural artifacts.</p>
+            <div class="service-tags">
+              <span class="service-tag">YOLO</span>
+              <span class="service-tag">CNN</span>
+              <span class="service-tag">OCR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="service-card aos from-bottom" style="transition-delay:0.3s">
+        <div class="service-card-inner">
+          <div class="service-card-front">
+            <div class="service-icon">🤖</div>
+            <div class="service-title">AI Chatbots</div>
+            <div class="service-title-ar">روبوتات الدردشة</div>
+            <p class="service-desc" style="margin-top:10px">Intelligent Arabic-speaking chatbots and virtual assistants for businesses across the MENA region.</p>
+          </div>
+          <div class="service-card-back">
+            <div class="service-icon">🤖</div>
+            <div class="service-title" style="color:var(--gold)">AI Chatbots</div>
+            <p class="service-desc" style="margin-top:10px;color:rgba(255,255,255,0.8)">Multi-dialect Arabic chatbots with context awareness, cultural sensitivity, and seamless human handoff.</p>
+            <div class="service-tags">
+              <span class="service-tag">LLM</span>
+              <span class="service-tag">RAG</span>
+              <span class="service-tag">API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="service-card aos from-bottom" style="transition-delay:0.4s">
+        <div class="service-card-inner">
+          <div class="service-card-front">
+            <div class="service-icon">📊</div>
+            <div class="service-title">Data Analytics</div>
+            <div class="service-title-ar">تحليل البيانات</div>
+            <p class="service-desc" style="margin-top:10px">Deep insights from Arabic datasets — social media, business intelligence, and market analysis.</p>
+          </div>
+          <div class="service-card-back">
+            <div class="service-icon">📊</div>
+            <div class="service-title" style="color:var(--gold)">Data Analytics</div>
+            <p class="service-desc" style="margin-top:10px;color:rgba(255,255,255,0.8)">Transform raw Arabic data into actionable insights with custom dashboards and predictive models.</p>
+            <div class="service-tags">
+              <span class="service-tag">Python</span>
+              <span class="service-tag">Pandas</span>
+              <span class="service-tag">PowerBI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="service-card aos from-bottom" style="transition-delay:0.5s">
+        <div class="service-card-inner">
+          <div class="service-card-front">
+            <div class="service-icon">🎙️</div>
+            <div class="service-title">Speech AI</div>
+            <div class="service-title-ar">الذكاء الاصطناعي الصوتي</div>
+            <p class="service-desc" style="margin-top:10px">Arabic speech recognition and synthesis — supporting regional dialects and Modern Standard Arabic.</p>
+          </div>
+          <div class="service-card-back">
+            <div class="service-icon">🎙️</div>
+            <div class="service-title" style="color:var(--gold)">Speech AI</div>
+            <p class="service-desc" style="margin-top:10px;color:rgba(255,255,255,0.8)">ASR models trained on Arabic corpora, TTS with natural-sounding voices, and voice-enabled apps.</p>
+            <div class="service-tags">
+              <span class="service-tag">Whisper</span>
+              <span class="service-tag">Wav2Vec</span>
+              <span class="service-tag">TTS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="service-card aos from-bottom" style="transition-delay:0.6s">
+        <div class="service-card-inner">
+          <div class="service-card-front">
+            <div class="service-icon">⚙️</div>
+            <div class="service-title">MLOps & Deployment</div>
+            <div class="service-title-ar">نشر نماذج الذكاء الاصطناعي</div>
+            <p class="service-desc" style="margin-top:10px">End-to-end ML pipelines, model serving, and production-ready AI deployment at scale.</p>
+          </div>
+          <div class="service-card-back">
+            <div class="service-icon">⚙️</div>
+            <div class="service-title" style="color:var(--gold)">MLOps</div>
+            <p class="service-desc" style="margin-top:10px;color:rgba(255,255,255,0.8)">CI/CD for ML models, monitoring, A/B testing, and cloud-native AI infrastructure on AWS, GCP, and Azure.</p>
+            <div class="service-tags">
+              <span class="service-tag">Docker</span>
+              <span class="service-tag">K8s</span>
+              <span class="service-tag">MLflow</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section id="portfolio">
+  <div class="glow-line"></div>
+  <div class="geo-pattern"></div>
+  <div class="container">
+    <div class="portfolio-header aos from-bottom">
+      <div class="section-label" style="justify-content:center">My Work</div>
+      <h2 class="section-title">Featured <span style="color:var(--gold)">Projects</span></h2>
+      <p class="section-title-ar">المشاريع المميزة</p>
+      <p class="section-sub" style="margin:0 auto">A showcase of Arabic AI solutions built to solve real challenges in the Arab world.</p>
+    </div>
+    <div class="portfolio-filter aos from-bottom" style="transition-delay:0.2s">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">NLP</button>
+      <button class="filter-btn">Vision</button>
+      <button class="filter-btn">Chatbot</button>
+      <button class="filter-btn">Analytics</button>
+    </div>
+    <div class="portfolio-grid">
+      <div class="project-card aos from-bottom" style="transition-delay:0.1s">
+        <div class="project-thumb">
+          <div class="project-thumb-art">🌙</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,21,48,0.9),rgba(26,10,0,0.6))"></div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="width:60%;height:3px;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:2px"></div>
+          </div>
+          <div class="project-overlay">
+            <button class="project-overlay-btn">View Project →</button>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-cat">NLP · Arabic</div>
+          <div class="project-name">ArabiSent — Sentiment Engine</div>
+          <p class="project-desc">Real-time sentiment analysis across 22 Arabic dialects using fine-tuned transformer models. Processes 1M+ texts daily.</p>
+          <div class="project-tech">
+            <span class="tech-pill">AraBERT</span>
+            <span class="tech-pill">FastAPI</span>
+            <span class="tech-pill">Redis</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card aos from-bottom" style="transition-delay:0.2s">
+        <div class="project-thumb">
+          <div class="project-thumb-art">📜</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,21,48,0.9),rgba(26,10,0,0.6))"></div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="width:80%;height:3px;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:2px"></div>
+          </div>
+          <div class="project-overlay">
+            <button class="project-overlay-btn">View Project →</button>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-cat">Vision · OCR</div>
+          <div class="project-name">Qalam — Arabic OCR Platform</div>
+          <p class="project-desc">High-accuracy OCR for historical Arabic manuscripts and modern documents, including handwritten text recognition.</p>
+          <div class="project-tech">
+            <span class="tech-pill">CNN</span>
+            <span class="tech-pill">Tesseract</span>
+            <span class="tech-pill">OpenCV</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card aos from-bottom" style="transition-delay:0.3s">
+        <div class="project-thumb">
+          <div class="project-thumb-art">🤖</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,21,48,0.9),rgba(26,10,0,0.6))"></div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="width:50%;height:3px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:2px"></div>
+          </div>
+          <div class="project-overlay">
+            <button class="project-overlay-btn">View Project →</button>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-cat">Chatbot · MENA</div>
+          <div class="project-name">Rawi — Arabic AI Assistant</div>
+          <p class="project-desc">Conversational AI assistant for e-commerce and banking in the MENA region, supporting 8 regional dialects.</p>
+          <div class="project-tech">
+            <span class="tech-pill">LLaMA</span>
+            <span class="tech-pill">RAG</span>
+            <span class="tech-pill">WhatsApp API</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card aos from-bottom" style="transition-delay:0.4s">
+        <div class="project-thumb">
+          <div class="project-thumb-art">📊</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,21,48,0.9),rgba(26,10,0,0.6))"></div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="width:70%;height:3px;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:2px"></div>
+          </div>
+          <div class="project-overlay">
+            <button class="project-overlay-btn">View Project →</button>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-cat">Analytics · Research</div>
+          <div class="project-name">Noor — MENA Market Intelligence</div>
+          <p class="project-desc">AI-powered market intelligence platform scraping and analyzing Arabic social media, news, and business data.</p>
+          <div class="project-tech">
+            <span class="tech-pill">Scrapy</span>
+            <span class="tech-pill">Elasticsearch</span>
+            <span class="tech-pill">Tableau</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card aos from-bottom" style="transition-delay:0.5s">
+        <div class="project-thumb">
+          <div class="project-thumb-art">🎙️</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,21,48,0.9),rgba(26,10,0,0.6))"></div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="width:90%;height:3px;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:2px"></div>
+          </div>
+          <div class="project-overlay">
+            <button class="project-overlay-btn">View Project →</button>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-cat">Speech · Voice AI</div>
+          <div class="project-name">Sawt — Arabic Voice Platform</div>
+          <p class="project-desc">Arabic speech-to-text and text-to-speech API with 95%+ accuracy across MSA and 12 regional dialects.</p>
+          <div class="project-tech">
+            <span class="tech-pill">Whisper</span>
+            <span class="tech-pill">PyTorch</span>
+            <span class="tech-pill">AWS</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card aos from-bottom" style="transition-delay:0.6s">
+        <div class="project-thumb">
+          <div class="project-thumb-art">🌐</div>
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,21,48,0.9),rgba(26,10,0,0.6))"></div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="width:45%;height:3px;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:2px"></div>
+          </div>
+          <div class="project-overlay">
+            <button class="project-overlay-btn">View Project →</button>
+          </div>
+        </div>
+        <div class="project-info">
+          <div class="project-cat">Translation · NLP</div>
+          <div class="project-name">Tarjama — Neural MT Engine</div>
+          <p class="project-desc">Neural machine translation fine-tuned on domain-specific Arabic corpora for legal, medical, and technical fields.</p>
+          <div class="project-tech">
+            <span class="tech-pill">mBART</span>
+            <span class="tech-pill">OPUS</span>
+            <span class="tech-pill">BLEU</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="geo-pattern"></div>
+  <div class="container">
+    <div class="aos from-bottom" style="text-align:center;margin-bottom:20px">
+      <div class="section-label" style="justify-content:center">Get In Touch</div>
+      <h2 class="section-title">Let's <span style="color:var(--gold)">Collaborate</span></h2>
+      <p class="section-title-ar">لنتعاون معاً</p>
+      <p class="section-sub" style="margin:0 auto">Ready to build something extraordinary? Let's create AI that speaks Arabic and changes the world.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-item aos from-left" style="transition-delay:0.1s">
+          <div class="contact-icon">📧</div>
+          <div>
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-val">hello@arabic-ai.com</div>
+          </div>
+        </div>
+        <div class="contact-item aos from-left" style="transition-delay:0.2s">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-item-label">Location</div>
+            <div class="contact-item-val">Riyadh, Saudi Arabia 🇸🇦</div>
+          </div>
+        </div>
+        <div class="contact-item aos from-left" style="transition-delay:0.3s">
+          <div class="contact-icon">💼</div>
+          <div>
+            <div class="contact-item-label">Availability</div>
+            <div class="contact-item-val">Open for projects & consulting</div>
+          </div>
+        </div>
+        <div class="contact-item aos from-left" style="transition-delay:0.4s">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-item-label">Response Time</div>
+            <div class="contact-item-val">Within 24 hours</div>
+          </div>
+        </div>
+        <!-- Decorative Arabic pattern -->
+        <div style="margin-top:10px;padding:24px;background:var(--bg-card);border:1px solid var(--border-gold);border-radius:16px;text-align:center">
+          <div style="font-family:'Cairo',sans-serif;font-size:1.5rem;color:var(--gold);direction:rtl;line-height:2">
+            "العقل أفضل سلاح"<br>
+            <span style="font-size:0.8rem;color:var(--white-dim);font-family:'Poppins',sans-serif;direction:ltr">"The mind is the best weapon"</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form aos from-right">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" placeholder="Ahmed">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" placeholder="Al-Rashid">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" placeholder="Arabic NLP Project Inquiry">
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea placeholder="Tell me about your project, goals, and timeline..."></textarea>
+        </div>
+        <button class="form-submit" onclick="handleFormSubmit(this)">
+          Send Message ✦
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo-en">Arabic AI</div>
+        <span class="footer-logo-ar">الذكاء الاصطناعي العربي</span>
+        <p class="footer-tagline">Building the future of AI for the Arab world — where heritage meets innovation.</p>
+        <div class="footer-social">
+          <a class="social-btn" href="#" title="Twitter/X">𝕏</a>
+          <a class="social-btn" href="#" title="LinkedIn">in</a>
+          <a class="social-btn" href="#" title="GitHub">⌥</a>
+          <a class="social-btn" href="#" title="Hugging Face">🤗</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Arabic NLP</a></li>
+          <li><a href="#">Computer Vision</a></li>
+          <li><a href="#">AI Chatbots</a></li>
+          <li><a href="#">Speech AI</a></li>
+          <li><a href="#">MLOps</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Portfolio</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Arabic Datasets</a></li>
+          <li><a href="#">Open Source</a></li>
+          <li><a href="#">Research Papers</a></li>
+          <li><a href="#">API Docs</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Arabic AI. All rights reserved.</p>
+      <div class="footer-bottom-ar">الذكاء الاصطناعي العربي · جميع الحقوق محفوظة</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  cursorDot.style.left = e.clientX + 'px';
+  cursorDot.style.top = e.clientY + 'px';
+});
+
+document.querySelectorAll('a, button, .service-card, .project-card, .filter-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('active'); cursorDot.classList.add('active'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('active'); cursorDot.classList.remove('active'); });
+});
+
+// ─── NAVBAR SCROLL ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── MOBILE NAV ───
+function openMobileNav() {
+  document.getElementById('mobileNav').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileNav() {
+  document.getElementById('mobileNav').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── PARTICLES CANVAS ───
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let W, H;
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.size = Math.random() * 1.8 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4 - 0.1;
+    this.opacity = Math.random() * 0.7 + 0.1;
+    this.pulseSpeed = Math.random() * 0.02 + 0.005;
+    this.pulseOffset = Math.random() * Math.PI * 2;
+    // Gold or white
+    this.color = Math.random() > 0.6 ? '255,215,0' : '255,255,255';
+  }
+  update(t) {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    const pulse = Math.sin(t * this.pulseSpeed + this.pulseOffset) * 0.3 + 0.7;
+    this.currentOpacity = this.opacity * pulse;
+    if (this.y < -10 || this.x < -10 || this.x > W + 10) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.currentOpacity})`;
+    ctx.fill();
+  }
+}
+
+// Create particles
+for (let i = 0; i < 160; i++) particles.push(new Particle());
+
+// Shooting stars
+let shootingStars = [];
+class ShootingStar {
+  constructor() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H * 0.5;
+    this.len = Math.random() * 80 + 40;
+    this.speed = Math.random() * 6 + 4;
+    this.angle = Math.PI / 6 + Math.random() * Math.PI / 8;
+    this.opacity = 1;
+    this.life = 0; this.maxLife = 60;
+  }
+  update() {
+    this.x += Math.cos(this.angle) * this.speed;
+    this.y += Math.sin(this.angle) * this.speed;
+    this.life++;
+    this.opacity = 1 - this.life / this.maxLife;
+  }
+  draw() {
+    const grad = ctx.createLinearGradient(
+      this.x - Math.cos(this.angle) * this.len, this.y - Math.sin(this.angle) * this.len,
+      this.x, this.y
+    );
+    grad.addColorStop(0, `rgba(255,215,0,0)`);
+    grad.addColorStop(1, `rgba(255,215,0,${this.opacity * 0.8})`);
+    ctx.beginPath();
+    ctx.moveTo(this.x - Math.cos(this.angle) * this.len, this.y - Math.sin(this.angle) * this.len);
+    ctx.lineTo(this.x, this.y);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+let lastShoot = 0;
+function animateParticles(t) {
+  ctx.clearRect(0, 0, W, H);
+
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(255,215,0,${0.04 * (1 - dist / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  particles.forEach(p => { p.update(t); p.draw(); });
+
+  // Shooting stars
+  if (t - lastShoot > 3000 + Math.random() * 5000) {
+    shootingStars.push(new ShootingStar());
+    lastShoot = t;
+  }
+  shootingStars = shootingStars.filter(s => s.life < s.maxLife);
+  shootingStars.forEach(s => { s.update(); s.draw(); });
+
+  requestAnimationFrame(animateParticles);
+}
+requestAnimationFrame(animateParticles);
+
+// ─── MOUSE PARALLAX ON PARTICLES ───
+let mouseParallax = { x: 0, y: 0 };
+document.addEventListener('mousemove', e => {
+  mouseParallax.x = (e.clientX / W - 0.5) * 0.3;
+  mouseParallax.y = (e.clientY / H - 0.5) * 0.3;
+  particles.forEach(p => {
+    p.x += mouseParallax.x;
+    p.y += mouseParallax.y;
+  });
+});
+
+// ─── SCROLL ANIMATIONS (AOS) ───
+const aosElements = document.querySelectorAll('.aos');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      // Stagger based on transition-delay already set in style
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+aosElements.forEach(el => observer.observe(el));
+
+// ─── PARALLAX ON SCROLL ───
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const crescent = document.querySelector('.crescent');
+  if (crescent) {
+    crescent.style.transform = `translateY(${scrollY * 0.15}px) rotate(${-5 + scrollY * 0.02}deg)`;
+  }
+  document.querySelectorAll('.geo-ring').forEach((ring, i) => {
+    ring.style.transform = `translateY(${scrollY * (0.05 + i * 0.03)}px)`;
+  });
+});
+
+// ─── PORTFOLIO FILTER ───
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ─── CONTACT FORM ───
+function handleFormSubmit(btn) {
+  btn.textContent = 'Sending...';
+  btn.style.opacity = '0.7';
+  setTimeout(() => {
+    btn.textContent = '✓ Message Sent!';
+    btn.style.background = 'linear-gradient(135deg, #1a6b2a, #0d4a1a)';
+    btn.style.opacity = '1';
+    setTimeout(() => {
+      btn.textContent = 'Send Message ✦';
+      btn.style.background = '';
+    }, 3000);
+  }, 1500);
+}
+
+// ─── TYPING EFFECT ON HERO SUBTITLE ───
+const tagline = document.querySelector('.hero-tagline');
+if (tagline) {
+  const text = tagline.textContent;
+  tagline.textContent = '';
+  let i = 0;
+  const type = () => {
+    if (i < text.length) {
+      tagline.textContent += text[i++];
+      setTimeout(type, 28);
+    }
+  };
+  setTimeout(type, 1600);
+}
+
+// ─── COUNTER ANIMATION ───
+function animateCounters() {
+  document.querySelectorAll('.about-stat-num').forEach(el => {
+    const target = parseInt(el.textContent);
+    const suffix = el.textContent.replace(/[0-9]/g, '');
+    let current = 0;
+    const increment = target / 50;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = Math.floor(current) + suffix;
+    }, 30);
+  });
+}
+
+const aboutSection = document.getElementById('about');
+const counterObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    animateCounters();
+    counterObserver.disconnect();
+  }
+}, { threshold: 0.3 });
+counterObserver.observe(aboutSection);
+
+// ─── GLOWING GEOMETRIC BACKGROUND PATTERN ANIMATION ───
+const geoPatterns = document.querySelectorAll('.geo-pattern');
+let patternOffset = 0;
+function animatePatterns() {
+  patternOffset += 0.3;
+  geoPatterns.forEach(p => {
+    p.style.backgroundPosition = `${patternOffset}px ${patternOffset}px`;
+  });
+  requestAnimationFrame(animatePatterns);
+}
+animatePatterns();
+
+// ─── SMOOTH NAV LINKS ───
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ─── PASSWORD TOGGLE ───
+function togglePw() {
+  const inp = document.getElementById('auth-pw-input');
+  const eye = document.getElementById('pw-eye');
+  if (inp.type === 'password') { inp.type = 'text'; eye.textContent = '🙈'; }
+  else { inp.type = 'password'; eye.textContent = '👁'; }
+}
+
+// ─── AUTH SYSTEM ───
+// Simple hash (djb2) — not cryptographic, fine for localStorage demo
+function hashPassword(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
+    hash = hash >>> 0;
+  }
+  return hash.toString(16);
+}
+
+function getUsers() { return JSON.parse(localStorage.getItem('aai_users') || '{}'); }
+function saveUsers(u) { localStorage.setItem('aai_users', JSON.stringify(u)); }
+function getSession() { return JSON.parse(localStorage.getItem('aai_session') || 'null'); }
+function saveSession(s) { localStorage.setItem('aai_session', JSON.stringify(s)); }
+function clearSession() { localStorage.removeItem('aai_session'); }
+
+function openAuthModal(mode) {
+  const m = document.getElementById('auth-modal');
+  const box = document.getElementById('auth-box');
+  m.style.opacity = '0'; m.style.pointerEvents = 'all';
+  m.style.display = 'flex';
+  box.style.transform = 'translateY(20px)';
+  requestAnimationFrame(() => {
+    m.style.transition = 'opacity 0.3s';
+    box.style.transition = 'transform 0.3s';
+    m.style.opacity = '1';
+    box.style.transform = 'translateY(0)';
+  });
+  document.body.style.overflow = 'hidden';
+  switchAuthMode(mode || 'signin');
+  document.getElementById('auth-error').textContent = '';
+}
+function closeAuthModal() {
+  const m = document.getElementById('auth-modal');
+  const box = document.getElementById('auth-box');
+  m.style.opacity = '0';
+  box.style.transform = 'translateY(20px)';
+  setTimeout(() => {
+    m.style.display = 'none';
+    m.style.pointerEvents = 'none';
+  }, 300);
+  document.body.style.overflow = '';
+  document.getElementById('auth-form').reset();
+  document.getElementById('auth-error').textContent = '';
+}
+
+function switchAuthMode(mode) {
+  const isSignup = mode === 'signup';
+  document.getElementById('auth-title').textContent = isSignup ? 'Create Account' : 'Welcome Back';
+  document.getElementById('auth-title-ar').textContent = isSignup ? 'إنشاء حساب' : 'مرحباً بعودتك';
+  document.getElementById('auth-name-wrap').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('auth-submit').textContent = isSignup ? 'Create Account' : 'Sign In';
+  document.getElementById('auth-switch-text').innerHTML = isSignup
+    ? 'Already have an account? <a href="#" onclick="switchAuthMode(\'signin\');return false" style="color:var(--gold)">Sign in</a>'
+    : 'No account yet? <a href="#" onclick="switchAuthMode(\'signup\');return false" style="color:var(--gold)">Create one</a>';
+  document.getElementById('auth-form').dataset.mode = mode;
+  document.getElementById('auth-error').textContent = '';
+}
+
+function handleAuthSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const mode = form.dataset.mode;
+  const email = form.auth_email.value.trim().toLowerCase();
+  const password = form.auth_password.value;
+  const errorEl = document.getElementById('auth-error');
+
+  if (!email || !password) { errorEl.textContent = 'Please fill in all fields.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorEl.textContent = 'Enter a valid email address.'; return; }
+  if (password.length < 6) { errorEl.textContent = 'Password must be at least 6 characters.'; return; }
+
+  const users = getUsers();
+
+  if (mode === 'signup') {
+    const name = form.auth_name.value.trim();
+    if (!name) { errorEl.textContent = 'Please enter your name.'; return; }
+    if (users[email]) { errorEl.textContent = 'An account with this email already exists.'; return; }
+    users[email] = { name, email, hash: hashPassword(password) };
+    saveUsers(users);
+    saveSession({ name, email });
+    closeAuthModal();
+    renderLoggedIn({ name, email });
+  } else {
+    const user = users[email];
+    if (!user || user.hash !== hashPassword(password)) {
+      errorEl.textContent = 'Incorrect email or password.';
+      return;
+    }
+    saveSession({ name: user.name, email });
+    closeAuthModal();
+    renderLoggedIn(user);
+  }
+}
+
+function renderLoggedIn(user) {
+  const area = document.getElementById('nav-auth-area');
+  const initials = user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  area.innerHTML = `
+    <div style="position:relative">
+      <div onclick="toggleProfileDropdown()" style="display:flex;align-items:center;gap:9px;cursor:pointer;
+        padding:5px 12px 5px 5px;border-radius:30px;border:1px solid rgba(255,215,0,0.2);
+        background:rgba(255,215,0,0.05);transition:all 0.3s;user-select:none"
+        onmouseover="this.style.borderColor='rgba(255,215,0,0.5)';this.style.background='rgba(255,215,0,0.1)'"
+        onmouseout="this.style.borderColor='rgba(255,215,0,0.2)';this.style.background='rgba(255,215,0,0.05)'">
+        <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));
+          display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;color:#000;
+          box-shadow:0 0 10px rgba(255,215,0,0.4);flex-shrink:0">${initials}</div>
+        <span style="font-size:0.82rem;color:var(--white);font-weight:500;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${user.name.split(' ')[0]}</span>
+        <span style="color:rgba(255,215,0,0.6);font-size:0.6rem" id="profile-chevron">▼</span>
+      </div>
+      <div id="profile-dropdown" style="
+        display:none;position:absolute;top:calc(100% + 10px);right:0;
+        width:290px;background:var(--bg-card);
+        border:1px solid var(--border-gold);border-radius:18px;
+        box-shadow:0 20px 60px rgba(0,0,0,0.7),0 0 30px rgba(255,215,0,0.06);
+        z-index:3000;overflow:hidden;
+        opacity:0;transform:translateY(-8px);transition:opacity 0.25s,transform 0.25s;
+      ">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#0d1530,#1a0a00);padding:22px 20px 18px;border-bottom:1px solid var(--border-gold)">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));
+              display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:#000;
+              border:2px solid var(--gold);box-shadow:0 0 18px rgba(255,215,0,0.35);flex-shrink:0">${initials}</div>
+            <div>
+              <div style="font-size:0.95rem;font-weight:700;color:var(--white)">${user.name}</div>
+              <div style="font-size:0.75rem;color:var(--gold);margin-top:2px">${user.email}</div>
+              <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);margin-top:3px;font-family:'Cairo',sans-serif">عضو نشط ✦</div>
+            </div>
+          </div>
+        </div>
+        <!-- Menu items -->
+        <div style="padding:8px">
+          <div onclick="openProfileEdit()" style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+            border-radius:10px;cursor:pointer;transition:background 0.2s;color:var(--white-dim);font-size:0.85rem"
+            onmouseover="this.style.background='rgba(255,215,0,0.07)';this.style.color='var(--white)'"
+            onmouseout="this.style.background='transparent';this.style.color='var(--white-dim)'">
+            <span style="font-size:1rem">👤</span> Edit Profile
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+            border-radius:10px;cursor:pointer;transition:background 0.2s;color:var(--white-dim);font-size:0.85rem"
+            onmouseover="this.style.background='rgba(255,215,0,0.07)';this.style.color='var(--white)'"
+            onmouseout="this.style.background='transparent';this.style.color='var(--white-dim)'">
+            <span style="font-size:1rem">🔔</span> Notifications
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+            border-radius:10px;cursor:pointer;transition:background 0.2s;color:var(--white-dim);font-size:0.85rem"
+            onmouseover="this.style.background='rgba(255,215,0,0.07)';this.style.color='var(--white)'"
+            onmouseout="this.style.background='transparent';this.style.color='var(--white-dim)'">
+            <span style="font-size:1rem">⚙️</span> Settings
+          </div>
+          <div style="height:1px;background:rgba(255,255,255,0.07);margin:6px 14px"></div>
+          <div onclick="signOut()" style="display:flex;align-items:center;gap:12px;padding:11px 14px;
+            border-radius:10px;cursor:pointer;transition:background 0.2s;color:#e74c3c;font-size:0.85rem"
+            onmouseover="this.style.background='rgba(231,76,60,0.1)'"
+            onmouseout="this.style.background='transparent'">
+            <span style="font-size:1rem">🚪</span> Sign Out
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleProfileDropdown() {
+  const dd = document.getElementById('profile-dropdown');
+  const chevron = document.getElementById('profile-chevron');
+  const isOpen = dd.style.display === 'block';
+  if (isOpen) {
+    dd.style.opacity = '0'; dd.style.transform = 'translateY(-8px)';
+    chevron.style.transform = '';
+    setTimeout(() => { dd.style.display = 'none'; }, 220);
+  } else {
+    dd.style.display = 'block';
+    requestAnimationFrame(() => { dd.style.opacity = '1'; dd.style.transform = 'translateY(0)'; });
+    chevron.style.transform = 'rotate(180deg)';
+  }
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', e => {
+  const dd = document.getElementById('profile-dropdown');
+  if (dd && dd.style.display === 'block' && !e.target.closest('#nav-auth-area')) {
+    dd.style.opacity = '0'; dd.style.transform = 'translateY(-8px)';
+    document.getElementById('profile-chevron').style.transform = '';
+    setTimeout(() => { dd.style.display = 'none'; }, 220);
+  }
+});
+
+function openProfileEdit() {
+  toggleProfileDropdown();
+  const session = getSession();
+  const users = getUsers();
+  const user = users[session.email] || session;
+  document.getElementById('pe-name').value = user.name || '';
+  document.getElementById('pe-phone').value = user.phone || '';
+  document.getElementById('pe-bio').value = user.bio || '';
+  document.getElementById('pe-location').value = user.location || '';
+  document.getElementById('pe-error').textContent = '';
+  const m = document.getElementById('profile-edit-modal');
+  const box = document.getElementById('profile-edit-box');
+  m.style.opacity = '0'; m.style.pointerEvents = 'all'; m.style.display = 'flex';
+  box.style.transform = 'translateY(20px)';
+  requestAnimationFrame(() => {
+    m.style.transition = 'opacity 0.3s'; box.style.transition = 'transform 0.3s';
+    m.style.opacity = '1'; box.style.transform = 'translateY(0)';
+  });
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProfileEdit() {
+  const m = document.getElementById('profile-edit-modal');
+  const box = document.getElementById('profile-edit-box');
+  m.style.opacity = '0'; box.style.transform = 'translateY(20px)';
+  setTimeout(() => { m.style.display = 'none'; m.style.pointerEvents = 'none'; }, 300);
+  document.body.style.overflow = '';
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const session = getSession();
+  const users = getUsers();
+  const name = document.getElementById('pe-name').value.trim();
+  const phone = document.getElementById('pe-phone').value.trim();
+  const bio = document.getElementById('pe-bio').value.trim();
+  const location = document.getElementById('pe-location').value.trim();
+  if (!name) { document.getElementById('pe-error').textContent = 'Name cannot be empty.'; return; }
+  users[session.email] = { ...users[session.email], name, phone, bio, location };
+  saveUsers(users);
+  saveSession({ ...session, name });
+  closeProfileEdit();
+  renderLoggedIn({ ...session, name });
+}
+
+function signOut() {
+  clearSession();
+  const area = document.getElementById('nav-auth-area');
+  area.innerHTML = `<button class="nav-cta" id="nav-signin-btn" onclick="openAuthModal('signin')">Sign In</button>`;
+}
+
+// Restore session on load
+(function() {
+  const session = getSession();
+  if (session) renderLoggedIn(session);
+})();
+</script>
+
+<!-- Profile Edit Modal -->
+<div id="profile-edit-modal" style="
+  position:fixed;inset:0;z-index:9998;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(12px);
+" onclick="if(event.target===this)closeProfileEdit()">
+  <div id="profile-edit-box" style="
+    background:var(--bg-card);border:1px solid var(--border-gold);
+    border-radius:24px;padding:40px;width:100%;max-width:460px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 40px rgba(255,215,0,0.06);
+    position:relative;
+  ">
+    <button onclick="closeProfileEdit()" style="
+      position:absolute;top:16px;right:18px;background:none;border:none;
+      color:rgba(255,255,255,0.35);font-size:1.3rem;cursor:pointer;transition:color 0.2s;
+    " onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">✕</button>
+
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:1.8rem;margin-bottom:8px">👤</div>
+      <h2 style="font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--white),var(--gold));
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Edit Profile</h2>
+      <p style="font-family:'Cairo',sans-serif;font-size:0.82rem;color:var(--white-dim);direction:rtl;margin-top:4px">تعديل الملف الشخصي</p>
+    </div>
+
+    <form onsubmit="saveProfile(event)" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <label style="font-size:0.7rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Full Name</label>
+          <input id="pe-name" type="text" placeholder="Your name" style="
+            width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+            border-radius:10px;padding:12px 14px;color:var(--white);font-size:0.88rem;
+            font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;"
+            onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+            onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'">
+        </div>
+        <div>
+          <label style="font-size:0.7rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Phone</label>
+          <input id="pe-phone" type="tel" placeholder="+966 5X XXX XXXX" style="
+            width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+            border-radius:10px;padding:12px 14px;color:var(--white);font-size:0.88rem;
+            font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;"
+            onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+            onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'">
+        </div>
+      </div>
+      <div>
+        <label style="font-size:0.7rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Location</label>
+        <input id="pe-location" type="text" placeholder="City, Country" style="
+          width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+          border-radius:10px;padding:12px 14px;color:var(--white);font-size:0.88rem;
+          font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;"
+          onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+          onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'">
+      </div>
+      <div>
+        <label style="font-size:0.7rem;color:var(--white-dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:7px">Bio</label>
+        <textarea id="pe-bio" placeholder="A short bio about yourself..." style="
+          width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);
+          border-radius:10px;padding:12px 14px;color:var(--white);font-size:0.88rem;
+          font-family:'Poppins',sans-serif;outline:none;transition:border-color 0.3s,box-shadow 0.3s;
+          height:90px;resize:none;"
+          onfocus="this.style.borderColor='var(--gold)';this.style.boxShadow='0 0 0 3px rgba(255,215,0,0.1)'"
+          onblur="this.style.borderColor='rgba(255,255,255,0.12)';this.style.boxShadow='none'"></textarea>
+      </div>
+      <p id="pe-error" style="color:#e74c3c;font-size:0.8rem;min-height:16px;text-align:center"></p>
+      <button type="submit" style="
+        width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#e6c200);
+        border:none;border-radius:10px;color:#000;font-size:0.92rem;font-weight:700;
+        cursor:pointer;letter-spacing:1px;font-family:'Poppins',sans-serif;
+        transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 20px rgba(255,215,0,0.3);"
+        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 30px rgba(255,215,0,0.5)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(255,215,0,0.3)'">
+        Save Changes ✦
+      </button>
+    </form>
+  </div>
+</div>
+</body>
+</html>
